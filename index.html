@@ -1,1 +1,774 @@
 
+const char halamanWeb[] PROGMEM = R"rawliteral(
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Dashboard</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080f1e;
+    --panel: #111c30;
+    --panel2: #17243a;
+    --border: rgba(255,255,255,.07);
+    --blue: #38bdf8;
+    --blue2: #0ea5e9;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background:
+        radial-gradient(circle at 15% 0%, #122644 0%, transparent 35%),
+        radial-gradient(circle at 85% 15%, #102b3c 0%, transparent 30%),
+        var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 30px 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    box-shadow: 0 8px 30px rgba(14,165,233,.25);
+}
+
+.brand h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.brand h1 span {
+    color: var(--blue);
+}
+
+.brand p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid rgba(34,197,94,.2);
+    background: rgba(34,197,94,.08);
+    border-radius: 14px;
+    color: #86efac;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--green);
+}
+
+/* SECTION */
+
+.section-title {
+    margin-bottom: 18px;
+}
+
+.section-title h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.section-title p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+/* OVERVIEW */
+
+.overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 35px;
+}
+
+.overview-card {
+    background: linear-gradient(145deg, #15243b, #101a2c);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.12);
+}
+
+.overview-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    background: rgba(56,189,248,.1);
+}
+
+.overview-card h3 {
+    font-size: 25px;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
+}
+
+.overview-card p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+/* LAMP CARDS */
+
+.lamp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.lamp-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #17253b, #101a2c);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 22px;
+    padding: 25px;
+    transition: .3s ease;
+}
+
+.lamp-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(56,189,248,.3);
+}
+
+.lamp-card.active {
+    border-color: rgba(250,204,21,.3);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(250,204,21,.09), transparent 55%),
+        linear-gradient(145deg, #1d2b40, #101a2c);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.room-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(239,68,68,.1);
+    color: #fca5a5;
+}
+
+.badge.on {
+    background: rgba(34,197,94,.1);
+    color: #86efac;
+}
+
+.bulb-area {
+    height: 145px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0;
+    position: relative;
+}
+
+.bulb {
+    font-size: 76px;
+    filter: grayscale(1);
+    opacity: .45;
+    transition: .35s ease;
+    z-index: 1;
+}
+
+.active .bulb {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.06);
+}
+
+.glow {
+    position: absolute;
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    background: rgba(250,204,21,.14);
+    filter: blur(35px);
+    opacity: 0;
+    transition: .35s ease;
+}
+
+.active .glow {
+    opacity: 1;
+}
+
+.lamp-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.lamp-desc {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.lamp-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 17px;
+    color: #fca5a5;
+}
+
+.lamp-state.on {
+    color: #86efac;
+}
+
+.state-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+}
+
+.lamp-state.on .state-dot {
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+}
+
+/* BUTTON */
+
+.lamp-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: white;
+}
+
+.lamp-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 20px rgba(34,197,94,.18);
+}
+
+.lamp-btn.off-btn {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+}
+
+/* MAIN CONTROL */
+
+.main-control {
+    background: linear-gradient(145deg, #15243a, #101a2c);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.main-control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.main-control-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+}
+
+.main-control-header span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.control-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.all-btn {
+    padding: 17px;
+    border: none;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+    color: white;
+}
+
+.all-btn:hover {
+    transform: translateY(-2px);
+}
+
+.all-on {
+    background: linear-gradient(135deg, #059669, #22c55e);
+}
+
+.all-off {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+}
+
+/* FOOTER */
+
+.footer {
+    border: 1px solid var(--border);
+    background: rgba(17,28,48,.7);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.footer-left h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.footer-left p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.footer-right {
+    color: #64748b;
+    font-size: 11px;
+    text-align: right;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+    .lamp-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .overview {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 18px 12px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    .lamp-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .control-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-right {
+        text-align: left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div class="brand">
+            <div class="logo">🏠</div>
+
+            <div>
+                <h1>SMART <span>HOME</span></h1>
+                <p>IoT Lighting Control System</p>
+            </div>
+        </div>
+
+        <div class="connection">
+            <div class="dot"></div>
+            <span id="koneksi">MENGHUBUNGKAN...</span>
+        </div>
+
+    </header>
+
+    <!-- OVERVIEW -->
+    <div class="section-title">
+        <h2>Ringkasan Sistem</h2>
+        <p>Monitoring kondisi lampu rumah secara langsung</p>
+    </div>
+
+    <div class="overview">
+
+        <div class="overview-card">
+            <div class="overview-icon">💡</div>
+            <div>
+                <h3>3</h3>
+                <p>Total Lampu</p>
+            </div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-icon">⚡</div>
+            <div>
+                <h3 id="jumlahOn">0</h3>
+                <p>Lampu Menyala</p>
+            </div>
+        </div>
+
+        <div class="overview-card">
+            <div class="overview-icon">🌐</div>
+            <div>
+                <h3 id="statusSistem">Online</h3>
+                <p>Status Sistem</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LAMP CONTROL -->
+    <div class="section-title">
+        <h2>Kontrol Pencahayaan</h2>
+        <p>Pilih lampu yang ingin kamu hidupkan atau matikan</p>
+    </div>
+
+    <div class="lamp-grid">
+
+        <!-- LAMP 1 -->
+        <div class="lamp-card" id="card1">
+
+            <div class="card-top">
+                <span class="room-label">LIGHT CONTROL</span>
+                <span class="badge" id="badge1">OFF</span>
+            </div>
+
+            <div class="bulb-area">
+                <div class="glow"></div>
+                <div class="bulb" id="icon1">💡</div>
+            </div>
+
+            <h3 class="lamp-name">Lampu 01</h3>
+            <p class="lamp-desc">Kontrol lampu pertama</p>
+
+            <div class="lamp-state" id="state1">
+                <div class="state-dot"></div>
+                <span id="text1">Lampu Mati</span>
+            </div>
+
+            <button class="lamp-btn" id="btn1" onclick="ubahLampu(1)">
+                HIDUPKAN LAMPU
+            </button>
+
+        </div>
+
+        <!-- LAMP 2 -->
+        <div class="lamp-card" id="card2">
+
+            <div class="card-top">
+                <span class="room-label">LIGHT CONTROL</span>
+                <span class="badge" id="badge2">OFF</span>
+            </div>
+
+            <div class="bulb-area">
+                <div class="glow"></div>
+                <div class="bulb" id="icon2">💡</div>
+            </div>
+
+            <h3 class="lamp-name">Lampu 02</h3>
+            <p class="lamp-desc">Kontrol lampu kedua</p>
+
+            <div class="lamp-state" id="state2">
+                <div class="state-dot"></div>
+                <span id="text2">Lampu Mati</span>
+            </div>
+
+            <button class="lamp-btn" id="btn2" onclick="ubahLampu(2)">
+                HIDUPKAN LAMPU
+            </button>
+
+        </div>
+
+        <!-- LAMP 3 -->
+        <div class="lamp-card" id="card3">
+
+            <div class="card-top">
+                <span class="room-label">LIGHT CONTROL</span>
+                <span class="badge" id="badge3">OFF</span>
+            </div>
+
+            <div class="bulb-area">
+                <div class="glow"></div>
+                <div class="bulb" id="icon3">💡</div>
+            </div>
+
+            <h3 class="lamp-name">Lampu 03</h3>
+            <p class="lamp-desc">Kontrol lampu ketiga</p>
+
+            <div class="lamp-state" id="state3">
+                <div class="state-dot"></div>
+                <span id="text3">Lampu Mati</span>
+            </div>
+
+            <button class="lamp-btn" id="btn3" onclick="ubahLampu(3)">
+                HIDUPKAN LAMPU
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- MAIN CONTROL -->
+    <div class="main-control">
+
+        <div class="main-control-header">
+            <h2>Kontrol Utama</h2>
+            <span>Pengaturan semua lampu</span>
+        </div>
+
+        <div class="control-buttons">
+
+            <button class="all-btn all-on" onclick="semuaLampu(1)">
+                💡 HIDUPKAN SEMUA
+            </button>
+
+            <button class="all-btn all-off" onclick="semuaLampu(0)">
+                🌙 MATIKAN SEMUA
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-left">
+            <h3>🏠 Smart Home IoT</h3>
+            <p>Sistem kontrol pencahayaan rumah berbasis ESP32</p>
+        </div>
+
+        <div class="footer-right">
+            ESP32 WEB CONTROL<br>
+            LIGHTING SYSTEM v1.0
+        </div>
+
+    </footer>
+
+</div>
+
+<script>
+
+// ==============================
+// KONTROL LAMPU
+// ==============================
+
+function ubahLampu(nomor) {
+
+    fetch("/toggle?lamp=" + nomor)
+    .then(response => response.json())
+    .then(data => tampilkanStatus(data))
+    .catch(() => koneksiError());
+}
+
+function semuaLampu(status) {
+
+    fetch("/all?state=" + status)
+    .then(response => response.json())
+    .then(data => tampilkanStatus(data))
+    .catch(() => koneksiError());
+}
+
+// ==============================
+// UPDATE TAMPILAN
+// ==============================
+
+function tampilkanStatus(data) {
+
+    document.getElementById("koneksi").innerHTML =
+        "ESP32 TERHUBUNG";
+
+    document.getElementById("statusSistem").innerHTML =
+        "Online";
+
+    let totalOn = 0;
+
+    for (let i = 1; i <= 3; i++) {
+
+        let kondisi = data["lampu" + i];
+
+        let card = document.getElementById("card" + i);
+        let badge = document.getElementById("badge" + i);
+        let state = document.getElementById("state" + i);
+        let text = document.getElementById("text" + i);
+        let button = document.getElementById("btn" + i);
+        let icon = document.getElementById("icon" + i);
+
+        if (kondisi == 1) {
+
+            totalOn++;
+
+            card.classList.add("active");
+            badge.innerHTML = "ON";
+            badge.classList.add("on");
+
+            state.classList.add("on");
+            text.innerHTML = "Lampu Menyala";
+
+            button.innerHTML = "MATIKAN LAMPU";
+            button.classList.add("off-btn");
+
+            icon.innerHTML = "💡";
+
+        } else {
+
+            card.classList.remove("active");
+            badge.innerHTML = "OFF";
+            badge.classList.remove("on");
+
+            state.classList.remove("on");
+            text.innerHTML = "Lampu Mati";
+
+            button.innerHTML = "HIDUPKAN LAMPU";
+            button.classList.remove("off-btn");
+
+            icon.innerHTML = "💡";
+        }
+    }
+
+    document.getElementById("jumlahOn").innerHTML = totalOn;
+}
+
+// ==============================
+// STATUS KONEKSI
+// ==============================
+
+function koneksiError() {
+
+    document.getElementById("koneksi").innerHTML =
+        "ESP32 TIDAK TERHUBUNG";
+
+    document.getElementById("statusSistem").innerHTML =
+        "Offline";
+}
+
+// ==============================
+// UPDATE STATUS OTOMATIS
+// ==============================
+
+function perbaruiStatus() {
+
+    fetch("/status")
+    .then(response => response.json())
+    .then(data => tampilkanStatus(data))
+    .catch(() => koneksiError());
+}
+
+// Refresh status setiap 1 detik
+setInterval(perbaruiStatus, 1000);
+
+// Saat halaman pertama dibuka
+perbaruiStatus();
+
+</script>
+
+</body>
+</html>
+)rawliteral";
+
