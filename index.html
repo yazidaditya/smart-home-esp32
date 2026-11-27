@@ -482,10 +482,21 @@ body {
             </div>
         </div>
 
-        <div class="connection">
-            <div class="dot"></div>
-            <span id="koneksi">MENGHUBUNGKAN...</span>
-        </div>
+<div>
+    <div class="connection">
+        <div class="dot"></div>
+        <span id="koneksi">SIMULASI MONITORING</span>
+    </div>
+
+    <p id="updateWaktu" style="
+        text-align:right;
+        color:#94a3b8;
+        font-size:11px;
+        margin-top:8px;
+    ">
+        Data belum diperbarui
+    </p>
+</div>
 
     </header>
 
@@ -653,32 +664,45 @@ body {
 
 </div>
 
+
 <script>
+
+// ======================================
+// SIMULASI DATA MONITORING SMART HOME
+// ======================================
+
+// 0 = OFF
+// 1 = ON
 let statusLampu = [0, 0, 0];
 
-function tampilkanStatus(data) {
-    document.getElementById("koneksi").innerHTML =
-        "DEMO DASHBOARD ONLINE";
+// Status simulasi perangkat
+let perangkatOnline = true;
 
-    document.getElementById("statusSistem").innerHTML =
-        "Demo";
+// ======================================
+// UPDATE DASHBOARD
+// ======================================
 
-    let totalOn = 0;
+function tampilkanMonitoring() {
+
+    let totalNyala = 0;
 
     for (let i = 1; i <= 3; i++) {
 
-        let kondisi = data["lampu" + i];
+        let kondisi = statusLampu[i - 1];
 
         let card = document.getElementById("card" + i);
         let badge = document.getElementById("badge" + i);
         let state = document.getElementById("state" + i);
         let text = document.getElementById("text" + i);
         let button = document.getElementById("btn" + i);
+        let icon = document.getElementById("icon" + i);
 
-        if (kondisi == 1) {
-            totalOn++;
+        if (kondisi === 1) {
+
+            totalNyala++;
 
             card.classList.add("active");
+
             badge.innerHTML = "ON";
             badge.classList.add("on");
 
@@ -687,8 +711,13 @@ function tampilkanStatus(data) {
 
             button.innerHTML = "MATIKAN LAMPU";
             button.classList.add("off-btn");
+
+            icon.innerHTML = "💡";
+
         } else {
+
             card.classList.remove("active");
+
             badge.innerHTML = "OFF";
             badge.classList.remove("on");
 
@@ -697,34 +726,83 @@ function tampilkanStatus(data) {
 
             button.innerHTML = "HIDUPKAN LAMPU";
             button.classList.remove("off-btn");
+
+            icon.innerHTML = "💡";
         }
     }
 
-    document.getElementById("jumlahOn").innerHTML = totalOn;
+    // Jumlah lampu menyala
+    document.getElementById("jumlahOn").innerHTML =
+        totalNyala;
+
+    // Status sistem
+    document.getElementById("statusSistem").innerHTML =
+        perangkatOnline ? "Online" : "Offline";
+
+    // Status koneksi simulasi
+    document.getElementById("koneksi").innerHTML =
+        perangkatOnline
+        ? "SIMULASI ONLINE"
+        : "SIMULASI OFFLINE";
+
+    // Waktu update
+    document.getElementById("updateWaktu").innerHTML =
+        "Pembaruan: " + new Date().toLocaleTimeString("id-ID");
+
 }
+
+// ======================================
+// SIMULASI KONTROL LAMPU
+// ======================================
 
 function ubahLampu(nomor) {
-    statusLampu[nomor - 1] =
-        statusLampu[nomor - 1] == 1 ? 0 : 1;
 
-    perbaruiTampilan();
+    if (!perangkatOnline) {
+        alert("Perangkat simulasi sedang Offline!");
+        return;
+    }
+
+    let index = nomor - 1;
+
+    statusLampu[index] =
+        statusLampu[index] === 1 ? 0 : 1;
+
+    tampilkanMonitoring();
 }
+
+// ======================================
+// SIMULASI KONTROL SEMUA
+// ======================================
 
 function semuaLampu(status) {
+
+    if (!perangkatOnline) {
+        alert("Perangkat simulasi sedang Offline!");
+        return;
+    }
+
     statusLampu = [status, status, status];
-    perbaruiTampilan();
+
+    tampilkanMonitoring();
 }
 
-function perbaruiTampilan() {
-    tampilkanStatus({
-        lampu1: statusLampu[0],
-        lampu2: statusLampu[1],
-        lampu3: statusLampu[2]
-    });
+// ======================================
+// SIMULASI PEMBARUAN DATA
+// ======================================
+
+function perbaruiMonitoring() {
+
+    tampilkanMonitoring();
 }
 
-perbaruiTampilan();
+// Update tampilan setiap 2 detik
+setInterval(perbaruiMonitoring, 2000);
+
+// Ketika halaman pertama kali dibuka
+tampilkanMonitoring();
+
 </script>
+
 
 </body>
 </html>
