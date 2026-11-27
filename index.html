@@ -654,38 +654,14 @@ body {
 </div>
 
 <script>
-
-// ==============================
-// KONTROL LAMPU
-// ==============================
-
-function ubahLampu(nomor) {
-
-    fetch("/toggle?lamp=" + nomor)
-    .then(response => response.json())
-    .then(data => tampilkanStatus(data))
-    .catch(() => koneksiError());
-}
-
-function semuaLampu(status) {
-
-    fetch("/all?state=" + status)
-    .then(response => response.json())
-    .then(data => tampilkanStatus(data))
-    .catch(() => koneksiError());
-}
-
-// ==============================
-// UPDATE TAMPILAN
-// ==============================
+let statusLampu = [0, 0, 0];
 
 function tampilkanStatus(data) {
-
     document.getElementById("koneksi").innerHTML =
-        "ESP32 TERHUBUNG";
+        "DEMO DASHBOARD ONLINE";
 
     document.getElementById("statusSistem").innerHTML =
-        "Online";
+        "Demo";
 
     let totalOn = 0;
 
@@ -698,10 +674,8 @@ function tampilkanStatus(data) {
         let state = document.getElementById("state" + i);
         let text = document.getElementById("text" + i);
         let button = document.getElementById("btn" + i);
-        let icon = document.getElementById("icon" + i);
 
         if (kondisi == 1) {
-
             totalOn++;
 
             card.classList.add("active");
@@ -713,11 +687,7 @@ function tampilkanStatus(data) {
 
             button.innerHTML = "MATIKAN LAMPU";
             button.classList.add("off-btn");
-
-            icon.innerHTML = "💡";
-
         } else {
-
             card.classList.remove("active");
             badge.innerHTML = "OFF";
             badge.classList.remove("on");
@@ -727,45 +697,33 @@ function tampilkanStatus(data) {
 
             button.innerHTML = "HIDUPKAN LAMPU";
             button.classList.remove("off-btn");
-
-            icon.innerHTML = "💡";
         }
     }
 
     document.getElementById("jumlahOn").innerHTML = totalOn;
 }
 
-// ==============================
-// STATUS KONEKSI
-// ==============================
+function ubahLampu(nomor) {
+    statusLampu[nomor - 1] =
+        statusLampu[nomor - 1] == 1 ? 0 : 1;
 
-function koneksiError() {
-
-    document.getElementById("koneksi").innerHTML =
-        "ESP32 TIDAK TERHUBUNG";
-
-    document.getElementById("statusSistem").innerHTML =
-        "Offline";
+    perbaruiTampilan();
 }
 
-// ==============================
-// UPDATE STATUS OTOMATIS
-// ==============================
-
-function perbaruiStatus() {
-
-    fetch("/status")
-    .then(response => response.json())
-    .then(data => tampilkanStatus(data))
-    .catch(() => koneksiError());
+function semuaLampu(status) {
+    statusLampu = [status, status, status];
+    perbaruiTampilan();
 }
 
-// Refresh status setiap 1 detik
-setInterval(perbaruiStatus, 1000);
+function perbaruiTampilan() {
+    tampilkanStatus({
+        lampu1: statusLampu[0],
+        lampu2: statusLampu[1],
+        lampu3: statusLampu[2]
+    });
+}
 
-// Saat halaman pertama dibuka
-perbaruiStatus();
-
+perbaruiTampilan();
 </script>
 
 </body>
